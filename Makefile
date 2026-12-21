@@ -874,6 +874,9 @@ else
 KBUILD_CFLAGS	+= -g
 endif
 KBUILD_AFLAGS	+= -Wa,-gdwarf-2
+ifeq ($(cc-name),clang)
+KBUILD_CFLAGS	+= -gdwarf-4
+endif
 endif
 ifdef CONFIG_DEBUG_INFO_DWARF4
 KBUILD_CFLAGS	+= $(call cc-option, -gdwarf-4,)
