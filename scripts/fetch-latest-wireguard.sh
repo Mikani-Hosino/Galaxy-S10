@@ -14,15 +14,26 @@ while read -r distro package version _; do
 	fi
 done < <(curl -A "$USER_AGENT" -LSs https://build.wireguard.com/distros.txt)
 
-[[ -n $VERSION ]]
+if [[ -z $VERSION ]]; then
+	echo "fetch-latest-wireguard: cannot get version, keeping existing net/wireguard" >&2
+	exit 0
+fi
 
 if [[ -f net/wireguard/version.h && $(< net/wireguard/version.h) == *$VERSION* ]]; then
 	touch net/wireguard/.check
 	exit 0
 fi
 
+# download into a temp dir first: a failed download must not wipe the existing net/wireguard
+TMP=$(mktemp -d net/.wireguard-fetch.XXXXXX)
+trap 'rm -rf "$TMP"' EXIT
+chmod 755 "$TMP"
+if ! curl -A "$USER_AGENT" -LsS --connect-timeout 30 --max-time 300 "https://git.zx2c4.com/wireguard-linux-compat/snapshot/wireguard-linux-compat-$VERSION.tar.xz" | tar -C "$TMP" -xJf - --strip-components=2 "wireguard-linux-compat-$VERSION/src" 2>/dev/null || [[ ! -f $TMP/Kconfig ]]; then
+	echo "fetch-latest-wireguard: download failed, keeping existing net/wireguard" >&2
+	exit 0
+fi
+sed -i 's/tristate/bool/;s/default m/default y/;' "$TMP/Kconfig"
 rm -rf net/wireguard
-mkdir -p net/wireguard
-curl -A "$USER_AGENT" -LsS --connect-timeout 30 "https://git.zx2c4.com/wireguard-linux-compat/snapshot/wireguard-linux-compat-$VERSION.tar.xz" | tar -C "net/wireguard" -xJf - --strip-components=2 "wireguard-linux-compat-$VERSION/src"
-sed -i 's/tristate/bool/;s/default m/default y/;' net/wireguard/Kconfig
+mv "$TMP" net/wireguard
+trap - EXIT
 touch net/wireguard/.check
