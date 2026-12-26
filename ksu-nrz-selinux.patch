@@ -1,0 +1,35 @@
+diff --git a/kernel/selinux/rules.c b/kernel/selinux/rules.c
+index 22f65a0b..f21c7c4a 100644
+--- a/kernel/selinux/rules.c
++++ b/kernel/selinux/rules.c
+@@ -62,8 +62,8 @@ static void reset_avc_cache()
+ 	u32 seqno = selinux_state.ss ? ++selinux_state.ss->latest_granting : 1;
+ 	#else
+ 	/* 4.9: no selinux_state; use a monotonic local seqno for AVC/policyload notifications */
+-	static u32 ksu_avc_seqno = 1;
+-	u32 seqno = ++ksu_avc_seqno;
++	/* nrz: seqno fix */
++	u32 seqno = 0;
+ 	#endif
+ 
+ #if ((!defined(KSU_COMPAT_USE_SELINUX_STATE)) || \
+@@ -115,14 +115,14 @@ static int apply_kernelsu_rules_fn(void *ptr)
+     ksu_allow(db, "domain", KERNEL_SU_FILE, ALL, ALL);
+ 
+     // allow all!
+-    ksu_allow(db, KERNEL_SU_DOMAIN, ALL, ALL, ALL);
++    // ksu_allow(db, KERNEL_SU_DOMAIN, ALL, ALL, ALL);
+ 
+     // allow us do any ioctl
+     if (db->policyvers >= POLICYDB_VERSION_XPERMS_IOCTL) {
+-        ksu_allowxperm(db, KERNEL_SU_DOMAIN, ALL, "blk_file", ALL);
+-        ksu_allowxperm(db, KERNEL_SU_DOMAIN, ALL, "fifo_file", ALL);
+-        ksu_allowxperm(db, KERNEL_SU_DOMAIN, ALL, "chr_file", ALL);
+-        ksu_allowxperm(db, KERNEL_SU_DOMAIN, ALL, "file", ALL);
++        // ksu_allowxperm(db, KERNEL_SU_DOMAIN, ALL, "blk_file", ALL);
++        // ksu_allowxperm(db, KERNEL_SU_DOMAIN, ALL, "fifo_file", ALL);
++        // ksu_allowxperm(db, KERNEL_SU_DOMAIN, ALL, "chr_file", ALL);
++        // ksu_allowxperm(db, KERNEL_SU_DOMAIN, ALL, "file", ALL);
+     }
+ 
+     // we need to save allowlist in /data/adb/ksu
