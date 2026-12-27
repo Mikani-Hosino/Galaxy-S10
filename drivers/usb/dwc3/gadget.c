@@ -4129,7 +4129,9 @@ void dwc3_gadget_process_pending_events(struct dwc3 *dwc)
 {
 	if (dwc->pending_events) {
 		dwc3_interrupt(dwc->irq_gadget, dwc->ev_buf);
+#if IS_ENABLED(DWC3_GADGET_IRQ_ORG)
 		dwc3_thread_interrupt(dwc->irq_gadget, dwc->ev_buf);
+#endif
 		pm_runtime_put(dwc->dev);
 		dwc->pending_events = false;
 		enable_irq(dwc->irq_gadget);
